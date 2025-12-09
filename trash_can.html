@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤯 思考のゴミ箱：脳内デトックスツール</title>
+    <style>
+        /*
+         * モダンでスマホでも見やすいデザインのためのCSS
+         */
+        :root {
+            --main-color: #ff4757; /* 鮮やかな赤 */
+            --bg-color: #f4f7f6; /* 明るい背景 */
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* 画面上部から配置 */
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 0;
+        }
+
+        h1 {
+            color: var(--main-color);
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        /* 入力エリアのスタイル */
+        #input-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #thought-input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #dddddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #thought-input:focus {
+            border-color: var(--main-color);
+        }
+
+        #add-button {
+            background-color: #2ed573; /* 緑色 */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        #add-button:hover {
+            background-color: #1eaf62;
+        }
+
+        #add-button:active {
+            transform: scale(0.98);
+        }
+
+        /* リストとゴミ箱ボタンのコンテナ */
+        #thought-list-container {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .thought-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.4s ease-out; /* アニメーション用 */
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .thought-text {
+            flex-grow: 1;
+            margin-right: 10px;
+            word-break: break-word; /* スマホでの長い文字列対応 */
+        }
+
+        .delete-button {
+            background-color: var(--main-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .delete-button:hover {
+            background-color: #c9404c;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .delete-button:active {
+            transform: scale(0.9);
+        }
+
+        /* 削除アニメーションのクラス */
+        .deleted {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.8);
+            /* fast-shatterのような見せかけの高速アニメーション */
+        }
+
+        /* フッター（SNSシェア誘導） */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .share-button {
+            display: inline-block;
+            background-color: #1da1f2; /* Twitter Blue */
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: opacity 0.3s;
+        }
+
+        .share-button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤯 思考のゴミ箱</h1>
+        <p style="text-align: center; color: #777;">頭の中の雑念やストレスを一行ずつ入力して、「粉砕！」ボタンで即時削除しましょう。</p>
+
+        <div id="input-form">
+            <input type="text" id="thought-input" placeholder="今考えていること、不満、タスクなどを入力..." maxlength="100">
+            <button id="add-button">投入</button>
+        </div>
+
+        <ul id="thought-list-container">
+            </ul>
+
+        <div class="footer">
+            <p>脳内がスッキリしましたか？</p>
+            <a href="#" id="tweet-link" class="share-button" target="_blank">
+                🕊️ 脳内デトックスをシェア！
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('thought-input');
+        const addButton = document.getElementById('add-button');
+        const listContainer = document.getElementById('thought-list-container');
+        const tweetLink = document.getElementById('tweet-link');
+        let totalThoughtsDeleted = 0;
+
+        // Enterキーでも追加できるようにする
+        inputField.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // フォームの送信を防ぐ
+                addThought();
+            }
+        });
+
+        addButton.addEventListener('click', addThought);
+
+        function addThought() {
+            const thoughtText = inputField.value.trim();
+
+            if (thoughtText === "") {
+                // 入力が空の場合は何もしない
+                inputField.focus();
+                return;
+            }
+
+            // 1. 新しいリストアイテム (思考アイテム) を作成
+            const listItem = document.createElement('li');
+            listItem.className = 'thought-item';
+            
+            const thoughtSpan = document.createElement('span');
+            thoughtSpan.className = 'thought-text';
+            thoughtSpan.textContent = thoughtText;
+
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'delete-button';
+            deleteButton.textContent = '❌'; // ゴミ箱アイコンや×マーク
+
+            // 2. 削除ボタンにイベントリスナーを追加
+            deleteButton.addEventListener('click', function() {
+                deleteThought(listItem);
+            });
+
+            // 3. 要素を結合してリストに追加
+            listItem.appendChild(thoughtSpan);
+            listItem.appendChild(deleteButton);
+            listContainer.prepend(listItem); // 最新のものを上に追加
+
+            // 4. 入力フィールドをクリア
+            inputField.value = '';
+            inputField.focus();
+        }
+
+        function deleteThought(itemElement) {
+            // 1. 削除アニメーションのクラスを追加
+            itemElement.classList.add('deleted');
+            totalThoughtsDeleted++;
+            updateShareLink(); // シェアメッセージを更新
+
+            // 2. アニメーション（CSSのtransition）が終わるのを待ってから要素をDOMから削除
+            // CSSのtransition-durationに合わせて400msを設定
+            setTimeout(() => {
+                itemElement.remove();
+            }, 400); 
+        }
+
+        // SNSシェアリンクの更新
+        function updateShareLink() {
+            const baseText = "【🤯 思考のゴミ箱】で、今日の雑念を" + totalThoughtsDeleted + "個、粉砕してスッキリしました！初期費用0で作れるシンプルなツールで遊んでいます。";
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(baseText);
+            
+            // TwitterのWeb Intent URLを生成
+            const twitterUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}&hashtags=思考のゴミ箱,Webツール,グロースハック`;
+            tweetLink.href = twitterUrl;
+        }
+
+        // 初期ロード時にシェアリンクを一度更新
+        updateShareLink();
+
+    </script>
+</body>
+</html>
